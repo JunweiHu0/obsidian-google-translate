@@ -10,11 +10,15 @@
 
 ## Demo / 演示
 
-<!-- TODO: 在此处上传你的视频 Demo。可以把视频拖进 GitHub Issue/PR 得到一个链接后粘贴到这里，或放一个 GIF。 -->
-<!-- TODO: Upload your video demo here. Drag a video into a GitHub issue to get a hosted link, then paste it below, or embed a GIF. -->
+<p align="center">
+  <video src="https://github.com/JunweiHu0/obsidian-google-translate/raw/main/assets/demo.mp4" controls muted width="80%"></video>
+</p>
+
+> If the video above does not play inline, [click here to watch it](assets/demo.mp4) ·
+> 若上方视频无法直接播放，[点此查看](assets/demo.mp4)
 
 <p align="center">
-  <em>📹 Video demo coming soon / 视频演示即将上传</em>
+  <img src="assets/screenshot.png" alt="Google Selection Translate in action" width="100%">
 </p>
 
 ---
