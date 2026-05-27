@@ -1,0 +1,20 @@
+{
+	"name": "obsidian-google-translate",
+	"version": "1.0.0",
+	"description": "Select text in any note and instantly see its Google translation in a side panel.",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+	},
+	"keywords": [],
+	"author": "JunweiHu0",
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^20.9.0",
+		"builtin-modules": "^3.3.0",
+		"esbuild": "^0.19.5",
+		"obsidian": "^1.4.11",
+		"typescript": "^5.2.2"
+	}
+}
