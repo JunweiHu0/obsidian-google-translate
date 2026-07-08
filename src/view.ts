@@ -57,8 +57,7 @@ export class TranslationView extends ItemView {
 			this.plugin.retranslateLast();
 		});
 
-		const spacer = header.createDiv({ cls: "gst-spacer" });
-		spacer.style.flex = "1";
+		header.createDiv({ cls: "gst-spacer" });
 
 		const copyBtn = header.createDiv({ cls: "clickable-icon gst-action" });
 		setIcon(copyBtn, "copy");

@@ -29,6 +29,10 @@
 	max-width: 150px;
 }
 
+.gst-spacer {
+	flex: 1;
+}
+
 .gst-action.gst-locked {
 	color: var(--text-accent);
 }
