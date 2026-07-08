@@ -50,7 +50,7 @@ export class GoogleTranslator {
 			response = await requestUrl({
 				throw: false,
 				url: "https://translation.googleapis.com/language/translate/v2/languages?" +
-					new URLSearchParams({ key, target: "en", model: "nmt" }),
+					new URLSearchParams({ key, target: "en", model: "nmt" }).toString(),
 				headers: { "Content-Type": "application/json", "Accept": "application/json" },
 			});
 		} catch {
@@ -61,7 +61,7 @@ export class GoogleTranslator {
 
 		let data: GoogleResponse = {};
 		try {
-			data = response.json;
+			data = response.json as GoogleResponse;
 		} catch { /* ignore non-JSON error body */ }
 		return {
 			ok: false,
@@ -86,7 +86,7 @@ export class GoogleTranslator {
 				throw: false,
 				method: "POST",
 				url: "https://translation.googleapis.com/language/translate/v2?" +
-					new URLSearchParams({ key: this.api_key }),
+					new URLSearchParams({ key: this.api_key }).toString(),
 				headers: {
 					"Content-Type": "application/json",
 					"Accept": "application/json",
@@ -99,13 +99,13 @@ export class GoogleTranslator {
 					model: "nmt",
 				}),
 			});
-		} catch (e) {
+		} catch {
 			return { status_code: 503, message: "Network error — could not reach Google" };
 		}
 
 		let data: GoogleResponse;
 		try {
-			data = response.json;
+			data = response.json as GoogleResponse;
 		} catch {
 			data = {};
 		}
@@ -129,7 +129,11 @@ export class GoogleTranslator {
 
 /** Characters for which line joins should NOT insert a space (CJK scripts). */
 function isCJK(ch: string): boolean {
-	return /[　-鿿＀-￯぀-ヿ]/.test(ch);
+	// CJK ideographs (U+3000-U+9FFF, which subsumes hiragana/katakana) and
+	// full/half-width forms (U+FF00-U+FFEF). Uses char codes so the source
+	// contains no irregular (ideographic) whitespace.
+	const c = ch.charCodeAt(0);
+	return (c >= 0x3000 && c <= 0x9fff) || (c >= 0xff00 && c <= 0xffef);
 }
 
 /** A line ending a sentence (optionally followed by closing quotes/brackets). */

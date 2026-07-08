@@ -1,8 +1,8 @@
 {
 	"id": "google-selection-translate",
 	"name": "Google Selection Translate",
-	"version": "1.1.1",
-	"minAppVersion": "1.4.0",
+	"version": "1.1.2",
+	"minAppVersion": "1.7.2",
 	"description": "Select text in any note and instantly see its Google translation in a side panel.",
 	"author": "JunweiHu0",
 	"isDesktopOnly": false

@@ -38,7 +38,7 @@ export default class GoogleTranslatePlugin extends Plugin {
 
 		// Core mechanism: any selection change anywhere triggers a debounced translate.
 		// selectionchange covers edit, live-preview and reading modes alike.
-		this.registerDomEvent(document, "selectionchange", () => {
+		this.registerDomEvent(activeDocument, "selectionchange", () => {
 			if (!this.settings.auto_translate) return;
 			this.scheduleSelectionTranslate();
 		});
@@ -52,7 +52,7 @@ export default class GoogleTranslatePlugin extends Plugin {
 		if (this.debounceTimer !== null) window.clearTimeout(this.debounceTimer);
 		this.debounceTimer = window.setTimeout(() => {
 			this.debounceTimer = null;
-			this.handleSelection(this.readSelection(), false);
+			void this.handleSelection(this.readSelection(), false);
 		}, this.settings.debounce_ms);
 	}
 
@@ -61,7 +61,7 @@ export default class GoogleTranslatePlugin extends Plugin {
 		const selection = window.getSelection();
 		if (!selection || selection.isCollapsed) return "";
 		if (selection.anchorNode) {
-			const el = selection.anchorNode instanceof Element
+			const el = selection.anchorNode.instanceOf(Element)
 				? selection.anchorNode
 				: selection.anchorNode.parentElement;
 			if (el?.closest(".gst-view")) return "";
@@ -125,7 +125,7 @@ export default class GoogleTranslatePlugin extends Plugin {
 		if (this.lastText) {
 			const text = this.lastText;
 			this.lastText = ""; // bypass the de-dup guard
-			this.handleSelection(text, true);
+			void this.handleSelection(text, true);
 		}
 	}
 
@@ -154,16 +154,17 @@ export default class GoogleTranslatePlugin extends Plugin {
 
 	async activateView(): Promise<void> {
 		const view = await this.openView();
-		if (view) this.app.workspace.revealLeaf(view.leaf);
+		if (view) await this.app.workspace.revealLeaf(view.leaf);
 	}
 
 	// --- Settings persistence ---
 
 	async loadSettings(): Promise<void> {
-		const { __cache, ...settingsData } = (await this.loadData()) ?? {};
+		const data = ((await this.loadData()) ?? {}) as Partial<PluginSettings> & { __cache?: CacheEntry[] };
+		const { __cache, ...settingsData } = data;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, settingsData);
 		if (this.settings.cache_persist && Array.isArray(__cache))
-			this.cache.load(__cache as CacheEntry[]);
+			this.cache.load(__cache);
 	}
 
 	async saveSettings(): Promise<void> {

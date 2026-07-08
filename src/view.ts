@@ -51,10 +51,9 @@ export class TranslationView extends ItemView {
 			this.targetSelectEl.createEl("option", { value: code, text: name });
 		}
 		this.targetSelectEl.value = this.plugin.settings.target_language;
-		this.targetSelectEl.addEventListener("change", async () => {
+		this.targetSelectEl.addEventListener("change", () => {
 			this.plugin.settings.target_language = this.targetSelectEl.value;
-			await this.plugin.saveSettings();
-			this.plugin.retranslateLast();
+			void this.plugin.saveSettings().then(() => this.plugin.retranslateLast());
 		});
 
 		header.createDiv({ cls: "gst-spacer" });
@@ -62,7 +61,7 @@ export class TranslationView extends ItemView {
 		const copyBtn = header.createDiv({ cls: "clickable-icon gst-action" });
 		setIcon(copyBtn, "copy");
 		copyBtn.setAttribute("aria-label", "Copy translation");
-		copyBtn.addEventListener("click", () => this.copyTranslation());
+		copyBtn.addEventListener("click", () => void this.copyTranslation());
 
 		this.lockBtn = header.createDiv({ cls: "clickable-icon gst-action" });
 		this.updateLockIcon();
