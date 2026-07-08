@@ -3,6 +3,9 @@ export const VIEW_TYPE_TRANSLATION = "google-selection-translation-view";
 /** Max bytes Google Cloud Translation v2 accepts in a single request. */
 export const GOOGLE_BYTE_LIMIT = 100000;
 
+/** Max number of translations kept in the LRU cache before eviction. */
+export const CACHE_MAX_ENTRIES = 500;
+
 /**
  * Human-readable messages for the HTTP status codes the Google endpoint can return.
  * Ported from obsidian-translate's DummyTranslate.base_status_code_lookup.

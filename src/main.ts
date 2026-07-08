@@ -1,12 +1,14 @@
 import { Notice, Plugin, WorkspaceLeaf } from "obsidian";
 import { DEFAULT_SETTINGS, type PluginSettings, TranslateSettingTab } from "./settings";
 import { GoogleTranslator, normalizeText } from "./translator";
+import { TranslationCache, type CacheEntry } from "./cache";
 import { TranslationView } from "./view";
 import { VIEW_TYPE_TRANSLATION } from "./constants";
 
 export default class GoogleTranslatePlugin extends Plugin {
 	settings!: PluginSettings;
 	translator!: GoogleTranslator;
+	cache = new TranslationCache();
 
 	/** Last text we translated, used for de-duplication and re-translation. */
 	private lastText = "";
@@ -85,21 +87,37 @@ export default class GoogleTranslatePlugin extends Plugin {
 		const activeView = view ?? await this.openView();
 		if (!activeView) return;
 
-		activeView.showLoading();
+		const from = this.settings.source_language;
+		const to = this.settings.target_language;
 		const toTranslate = this.settings.merge_line_breaks ? normalizeText(text) : text;
-		const result = await this.translator.translate(
-			toTranslate,
-			this.settings.source_language,
-			this.settings.target_language,
-		);
+
+		// Serve from cache when we've translated this exact text/language pair before.
+		if (this.settings.cache_enabled) {
+			const cached = this.cache.get(from, to, toTranslate);
+			if (cached) {
+				activeView.showTranslation(cached.translation, cached.detected_language);
+				return;
+			}
+		}
+
+		activeView.showLoading();
+		const result = await this.translator.translate(toTranslate, from, to);
 
 		// A newer selection may have superseded this one while awaiting the request.
 		if (!force && text !== this.lastText) return;
 
-		if (result.status_code === 200 && result.translation !== undefined)
+		if (result.status_code === 200 && result.translation !== undefined) {
+			if (this.settings.cache_enabled) {
+				this.cache.set(from, to, toTranslate, {
+					translation: result.translation,
+					detected_language: result.detected_language,
+				});
+				if (this.settings.cache_persist) await this.saveSettings();
+			}
 			activeView.showTranslation(result.translation, result.detected_language);
-		else
+		} else {
 			activeView.showError(result.message ?? "Translation failed");
+		}
 	}
 
 	/** Re-run the last translation, e.g. after the target language changed. */
@@ -142,10 +160,16 @@ export default class GoogleTranslatePlugin extends Plugin {
 	// --- Settings persistence ---
 
 	async loadSettings(): Promise<void> {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+		const { __cache, ...settingsData } = (await this.loadData()) ?? {};
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, settingsData);
+		if (this.settings.cache_persist && Array.isArray(__cache))
+			this.cache.load(__cache as CacheEntry[]);
 	}
 
 	async saveSettings(): Promise<void> {
-		await this.saveData(this.settings);
+		await this.saveData({
+			...this.settings,
+			__cache: this.settings.cache_persist ? this.cache.serialize() : undefined,
+		});
 	}
 }

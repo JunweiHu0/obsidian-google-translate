@@ -9,6 +9,8 @@ export interface PluginSettings {
 	auto_translate: boolean;
 	merge_line_breaks: boolean;
 	debounce_ms: number;
+	cache_enabled: boolean;
+	cache_persist: boolean;
 }
 
 export const DEFAULT_SETTINGS: PluginSettings = {
@@ -18,6 +20,8 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 	auto_translate: true,
 	merge_line_breaks: true,
 	debounce_ms: 400,
+	cache_enabled: true,
+	cache_persist: false,
 };
 
 export class TranslateSettingTab extends PluginSettingTab {
@@ -122,5 +126,40 @@ export class TranslateSettingTab extends PluginSettingTab {
 						await this.plugin.saveSettings();
 					});
 			});
+
+		new Setting(containerEl)
+			.setName("Cache translations")
+			.setDesc("Remember past translations and reuse them when the same text and languages come up again, so no API quota is spent.")
+			.addToggle((toggle) => {
+				toggle.setValue(this.plugin.settings.cache_enabled)
+					.onChange(async (value) => {
+						this.plugin.settings.cache_enabled = value;
+						await this.plugin.saveSettings();
+					});
+			});
+
+		new Setting(containerEl)
+			.setName("Persist cache across restarts")
+			.setDesc("Keep the cache in this vault's plugin data so it survives reloading Obsidian. Off by default; translated text is then stored on disk.")
+			.addToggle((toggle) => {
+				toggle.setValue(this.plugin.settings.cache_persist)
+					.onChange(async (value) => {
+						this.plugin.settings.cache_persist = value;
+						await this.plugin.saveSettings();
+					});
+			});
+
+		const cacheSetting = new Setting(containerEl).setName("Clear cache");
+		const updateCacheDesc = () =>
+			cacheSetting.setDesc(`Discard all remembered translations. Currently cached: ${this.plugin.cache.size}.`);
+		updateCacheDesc();
+		cacheSetting.addButton((button) => {
+			button.setButtonText("Clear").onClick(async () => {
+				this.plugin.cache.clear();
+				await this.plugin.saveSettings();
+				updateCacheDesc();
+				this.plugin.notify("Cache cleared");
+			});
+		});
 	}
 }

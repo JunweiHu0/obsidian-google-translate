@@ -40,6 +40,7 @@ The original text stays where it belongs (in your note on the left), and the pan
 - **Smart line-break merging** — fixes the broken line breaks that PDFs and academic papers leave behind, so a paragraph is translated as one block instead of many fragments. Genuine paragraph breaks are preserved.
 - **Lock button** — freeze the current translation so a new selection won't overwrite it while you read or copy.
 - **One-click copy** of the translation.
+- **Translation cache** — repeat selections and target-language switches are served from a local cache instead of re-spending API quota. Optionally persisted across restarts.
 - **API key tester** — verify your Google API key connectivity from the settings tab without spending translation quota.
 - Works in **edit, live-preview, and reading** modes.
 
@@ -70,6 +71,13 @@ Then copy `main.js`, `manifest.json`, and `styles.css` into your vault plugin fo
 3. Click **Test** to verify the connection.
 4. Choose your **source language** (or leave it on *Detect language*) and **target language**.
 
+#### Configure with Claude (optional)
+
+This repo ships a [Claude Code](https://claude.com/claude-code) skill, `configure-google-translate`.
+In a Claude Code session at the repo root, run `/configure-google-translate` and answer the prompts —
+it collects your API key and language preferences, optionally validates the key, and writes the
+plugin's `data.json` into your vault for you.
+
 ### Settings
 
 | Setting | Description |
@@ -80,6 +88,8 @@ Then copy `main.js`, `manifest.json`, and `styles.css` into your vault plugin fo
 | **Translate on selection** | Automatically translate as soon as you select text. Turn off to translate only via the command/hotkey. |
 | **Merge hard line breaks** | Join the line breaks that wrap paragraphs in PDFs/papers so a paragraph is translated as one block. |
 | **Selection delay (ms)** | How long to wait after a selection settles before translating. |
+| **Cache translations** | Reuse previously translated text/language pairs instead of calling the API again. |
+| **Persist cache across restarts** | Keep the cache in the vault's plugin data so it survives reloading Obsidian (off by default). A **Clear** button empties it. |
 
 ### How line-break merging works
 
@@ -112,6 +122,7 @@ The Google Cloud Translation request logic and the HTTP error-code messages are 
 - **智能合并硬换行** —— 修复 PDF 和学术论文里残留的错误换行,让一个段落作为整体翻译,而不是被拆成很多碎片;真正的段落分隔会被保留。
 - **锁定按钮** —— 冻结当前译文,阅读或复制时不会被新的选区覆盖。
 - **一键复制**译文。
+- **翻译缓存** —— 重复选中相同文本、或来回切换目标语言时,直接命中本地缓存,不再消耗 API 配额;可选在重启后仍然保留。
 - **API Key 连通性测试** —— 在设置页验证 Google API Key 是否可用,且不消耗翻译配额。
 - 支持**编辑、实时预览、阅读**三种模式。
 
@@ -142,6 +153,12 @@ npm run build      # 生成 main.js
 3. 点击 **Test** 验证连接。
 4. 选择**源语言**(或保持*自动检测*)和**目标语言**。
 
+#### 用 Claude 一键配置(可选)
+
+本仓库内置了一个 [Claude Code](https://claude.com/claude-code) 技能 `configure-google-translate`。
+在仓库根目录的 Claude Code 会话里运行 `/configure-google-translate`,按提示回答即可 —— 它会收集你的
+API Key 与语言偏好,(可选)校验密钥,并把插件的 `data.json` 直接写入你的 vault。
+
 ### 设置项
 
 | 设置 | 说明 |
@@ -152,6 +169,8 @@ npm run build      # 生成 main.js
 | **Translate on selection** | 选中文本即自动翻译。关闭后仅通过命令/快捷键触发。 |
 | **Merge hard line breaks** | 合并 PDF/论文里折行的换行,让一个段落作为整体翻译。 |
 | **Selection delay (ms)** | 选区稳定后等待多久再翻译。 |
+| **Cache translations** | 复用已翻译过的文本/语言组合,不再重复调用 API。 |
+| **Persist cache across restarts** | 把缓存写进 vault 的插件数据,重启 Obsidian 后仍然保留(默认关闭)。设置里有 **Clear** 按钮可清空。 |
 
 ### 合并换行的原理
 
