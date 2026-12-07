@@ -1,6 +1,7 @@
 import { ItemView, setIcon, WorkspaceLeaf } from "obsidian";
 import type GoogleTranslatePlugin from "./main";
 import { LANGUAGES, languageName, VIEW_TYPE_TRANSLATION } from "./constants";
+import { PROVIDERS } from "./providers";
 
 /**
  * Read-only side panel that displays the translation of the current selection.
@@ -11,6 +12,7 @@ export class TranslationView extends ItemView {
 	private bodyEl!: HTMLElement;
 	private sourceLabelEl!: HTMLElement;
 	private targetSelectEl!: HTMLSelectElement;
+	private providerSelectEl!: HTMLSelectElement;
 	private lockBtn!: HTMLElement;
 
 	/** When locked, incoming selections are ignored so the user can read/copy. */
@@ -37,8 +39,17 @@ export class TranslationView extends ItemView {
 		root.empty();
 		root.addClass("gst-view");
 
-		// --- Header: detected source, target dropdown, copy, lock ---
+		// --- Header: provider, detected source, target dropdown, copy, lock ---
 		const header = root.createDiv({ cls: "gst-header" });
+
+		this.providerSelectEl = header.createEl("select", { cls: "gst-provider-select dropdown" });
+		this.providerSelectEl.setAttribute("aria-label", "Translation service");
+		for (const p of PROVIDERS) this.providerSelectEl.createEl("option", { value: p.id, text: p.name });
+		this.providerSelectEl.value = this.plugin.settings.provider;
+		this.providerSelectEl.addEventListener("change", () => {
+			void this.plugin.setProvider(this.providerSelectEl.value);
+		});
+		header.createDiv({ cls: "gst-break" });
 
 		this.sourceLabelEl = header.createDiv({ cls: "gst-source-label", text: "" });
 
@@ -84,9 +95,10 @@ export class TranslationView extends ItemView {
 		this.lockBtn.toggleClass("gst-locked", this.locked);
 	}
 
-	/** Sync the target-language dropdown after a settings change. */
-	refreshTargetLanguage(): void {
+	/** Sync the header dropdowns after a settings change. */
+	refreshControls(): void {
 		if (this.targetSelectEl) this.targetSelectEl.value = this.plugin.settings.target_language;
+		if (this.providerSelectEl) this.providerSelectEl.value = this.plugin.settings.provider;
 	}
 
 	showEmpty(): void {

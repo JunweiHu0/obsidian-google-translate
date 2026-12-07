@@ -1,6 +1,6 @@
 ---
 name: configure-google-translate
-description: Configure the Google Selection Translate Obsidian plugin — collect the Google API key and language/behavior preferences, optionally validate the key, and write the plugin's data.json into the user's vault so setup needs no manual JSON editing.
+description: Configure the Google Selection Translate Obsidian plugin — pick a translation service (Google, DeepL, Microsoft, Baidu, Youdao or an OpenAI-compatible LLM), collect its credentials and language/behavior preferences, optionally validate the key, and write the plugin's data.json into the user's vault so setup needs no manual JSON editing.
 ---
 
 # Configure Google Selection Translate
@@ -22,7 +22,18 @@ shape in `src/settings.ts`):
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `api_key` | string | `""` | Google Cloud Translation API key |
+| `provider` | string | `"google"` | One of `google`, `deepl`, `microsoft`, `baidu`, `youdao`, `openai` |
+| `api_key` | string | `""` | Google Cloud Translation API key (provider `google`) |
+| `deepl_api_key` | string | `""` | DeepL auth key; Free keys end in `:fx` (provider `deepl`) |
+| `azure_key` | string | `""` | Azure Translator resource key (provider `microsoft`) |
+| `azure_region` | string | `""` | Azure resource region, e.g. `eastasia`; empty for global (provider `microsoft`) |
+| `baidu_app_id` | string | `""` | Baidu Translate APP ID (provider `baidu`) |
+| `baidu_secret` | string | `""` | Baidu Translate secret key (provider `baidu`) |
+| `youdao_app_key` | string | `""` | Youdao 应用ID (provider `youdao`) |
+| `youdao_secret` | string | `""` | Youdao 应用密钥 (provider `youdao`) |
+| `openai_base_url` | string | `"https://api.openai.com/v1"` | OpenAI-compatible base URL (provider `openai`) |
+| `openai_api_key` | string | `""` | Bearer token; may be empty for local servers (provider `openai`) |
+| `openai_model` | string | `""` | Model name, e.g. `gpt-4o-mini`, `deepseek-chat` (provider `openai`) |
 | `source_language` | string | `"auto"` | Language of selected text (`auto` = let Google detect) |
 | `target_language` | string | `"zh-CN"` | Language translations are shown in (cannot be `auto`) |
 | `auto_translate` | boolean | `true` | Translate automatically on selection |
@@ -37,8 +48,9 @@ Do not write a `__cache` key — the plugin manages that itself.
 ## Steps
 
 1. **Collect the settings from the user.** Ask for:
-   - The **Google Cloud Translation API key** (required). If they don't have one, point them to
-     Google Cloud Console → enable *Cloud Translation API* → create an API key.
+   - Which **translation service** (`provider`) to use, and that service's credentials (the keys
+     marked with that provider in the table above). Only ask for the selected provider's keys.
+     For Google: Google Cloud Console → enable *Cloud Translation API* → create an API key.
    - **Target language** (default `zh-CN`). Show the valid codes below.
    - **Source language** (default `auto`).
    - Optionally: `auto_translate`, `merge_line_breaks`, `debounce_ms`, `cache_enabled`,
@@ -46,8 +58,9 @@ Do not write a `__cache` key — the plugin manages that itself.
 
    Only ask about the optional keys if the user wants to tweak behavior; otherwise keep defaults.
 
-2. **Validate the API key (optional but recommended).** The `/languages` endpoint does not
-   consume translation quota:
+2. **Validate the credentials (optional but recommended).** For Google, the `/languages` endpoint
+   does not consume translation quota (for other providers, ask the user to click **Test** in the
+   plugin's settings tab after reloading instead):
 
    ```bash
    curl -s -o /dev/null -w "%{http_code}" \

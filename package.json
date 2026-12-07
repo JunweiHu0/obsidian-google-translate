@@ -1,7 +1,7 @@
 {
 	"name": "obsidian-google-translate",
-	"version": "1.1.2",
-	"description": "Select text in any note and instantly see its Google translation in a side panel.",
+	"version": "1.2.0",
+	"description": "Select text in any note and instantly see its translation in a side panel. Supports Google, DeepL, Microsoft, Baidu, Youdao and OpenAI-compatible LLMs.",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",

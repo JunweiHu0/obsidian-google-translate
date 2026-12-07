@@ -1,9 +1,23 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
 import type GoogleTranslatePlugin from "./main";
 import { LANGUAGES } from "./constants";
+import { getProvider, PROVIDERS, type ProviderId } from "./providers";
 
 export interface PluginSettings {
+	/** Which translation service to use. */
+	provider: ProviderId;
+	/** Google Cloud Translation API key (name kept from v1.x for compatibility). */
 	api_key: string;
+	deepl_api_key: string;
+	azure_key: string;
+	azure_region: string;
+	baidu_app_id: string;
+	baidu_secret: string;
+	youdao_app_key: string;
+	youdao_secret: string;
+	openai_base_url: string;
+	openai_api_key: string;
+	openai_model: string;
 	source_language: string;
 	target_language: string;
 	auto_translate: boolean;
@@ -14,7 +28,18 @@ export interface PluginSettings {
 }
 
 export const DEFAULT_SETTINGS: PluginSettings = {
+	provider: "google",
 	api_key: "",
+	deepl_api_key: "",
+	azure_key: "",
+	azure_region: "",
+	baidu_app_id: "",
+	baidu_secret: "",
+	youdao_app_key: "",
+	youdao_secret: "",
+	openai_base_url: "https://api.openai.com/v1",
+	openai_api_key: "",
+	openai_model: "",
 	source_language: "auto",
 	target_language: "zh-CN",
 	auto_translate: true,
@@ -33,38 +58,13 @@ export class TranslateSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		const apiKeySetting = new Setting(containerEl)
-			.setName("Google API key")
-			.setDesc("Google Cloud Translation API key. Stored in this vault's plugin data.");
+		this.displayProvider(containerEl);
 
-		const statusEl = apiKeySetting.descEl.createDiv({ cls: "gst-test-status" });
-
-		apiKeySetting.addText((text) => {
-			text.inputEl.type = "password";
-			text.setPlaceholder("Enter API key")
-				.setValue(this.plugin.settings.api_key)
-				.onChange(async (value) => {
-					this.plugin.settings.api_key = value.trim();
-					this.plugin.translator.setApiKey(this.plugin.settings.api_key);
-					statusEl.setText("");
-					await this.plugin.saveSettings();
-				});
-		});
-
-		apiKeySetting.addButton((button) => {
-			button.setButtonText("Test").onClick(async () => {
-				button.setDisabled(true).setButtonText("Testing…");
-				statusEl.removeClass("gst-test-ok", "gst-test-error");
-				const result = await this.plugin.translator.validate(this.plugin.settings.api_key);
-				button.setDisabled(false).setButtonText("Test");
-				statusEl.setText(result.message);
-				statusEl.addClass(result.ok ? "gst-test-ok" : "gst-test-error");
-			});
-		});
+		new Setting(containerEl).setName("Languages").setHeading();
 
 		new Setting(containerEl)
 			.setName("Source language")
-			.setDesc("Language of the text you select. \"Detect language\" lets Google decide.")
+			.setDesc("Language of the text you select. \"Detect language\" lets the translation service decide.")
 			.addDropdown((dropdown) => {
 				for (const [code, name] of Object.entries(LANGUAGES))
 					dropdown.addOption(code, name);
@@ -86,10 +86,12 @@ export class TranslateSettingTab extends PluginSettingTab {
 				dropdown.setValue(this.plugin.settings.target_language)
 					.onChange(async (value) => {
 						this.plugin.settings.target_language = value;
-						this.plugin.refreshViewLanguages();
+						this.plugin.refreshView();
 						await this.plugin.saveSettings();
 					});
 			});
+
+		new Setting(containerEl).setName("Behavior").setHeading();
 
 		new Setting(containerEl)
 			.setName("Translate on selection")
@@ -127,6 +129,8 @@ export class TranslateSettingTab extends PluginSettingTab {
 					});
 			});
 
+		new Setting(containerEl).setName("Cache").setHeading();
+
 		new Setting(containerEl)
 			.setName("Cache translations")
 			.setDesc("Remember past translations and reuse them when the same text and languages come up again, so no API quota is spent.")
@@ -159,6 +163,51 @@ export class TranslateSettingTab extends PluginSettingTab {
 				await this.plugin.saveSettings();
 				updateCacheDesc();
 				this.plugin.notify("Cache cleared");
+			});
+		});
+	}
+
+	/** Provider dropdown plus the credential fields of the selected provider. */
+	private displayProvider(containerEl: HTMLElement): void {
+		const provider = getProvider(this.plugin.settings.provider);
+
+		new Setting(containerEl)
+			.setName("Translation service")
+			.setDesc(provider.description)
+			.addDropdown((dropdown) => {
+				for (const p of PROVIDERS) dropdown.addOption(p.id, p.name);
+				dropdown.setValue(provider.id).onChange(async (value) => {
+					await this.plugin.setProvider(value);
+					this.display();
+				});
+			});
+
+		for (const field of provider.fields) {
+			new Setting(containerEl).setName(field.name).setDesc(field.desc).addText((text) => {
+				if (field.secret) text.inputEl.type = "password";
+				text.setPlaceholder(field.placeholder ?? (field.optional ? "Optional" : ""))
+					.setValue(this.plugin.settings[field.key])
+					.onChange(async (value) => {
+						this.plugin.settings[field.key] = value.trim();
+						statusEl.setText("");
+						await this.plugin.saveSettings();
+					});
+			});
+		}
+
+		const testSetting = new Setting(containerEl)
+			.setName("Test connection")
+			.setDesc(`Check that ${provider.name} accepts these credentials.`);
+		const statusEl = testSetting.descEl.createDiv({ cls: "gst-test-status" });
+		testSetting.addButton((button) => {
+			button.setButtonText("Test").onClick(async () => {
+				button.setDisabled(true).setButtonText("Testing…");
+				statusEl.removeClass("gst-test-ok", "gst-test-error");
+				statusEl.setText("");
+				const result = await this.plugin.translator.validate();
+				button.setDisabled(false).setButtonText("Test");
+				statusEl.setText(result.message);
+				statusEl.addClass(result.ok ? "gst-test-ok" : "gst-test-error");
 			});
 		});
 	}

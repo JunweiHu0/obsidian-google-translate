@@ -1,8 +1,10 @@
 # Google Selection Translate
 
-> Select text in any note and instantly read its Google translation in a side panel — no buttons, no copy-paste.
+> Select text in any note and instantly read its translation in a side panel — no buttons, no copy-paste.
+> Works with **Google, DeepL, Microsoft, Baidu, Youdao** and any **OpenAI-compatible LLM**.
 >
-> 在笔记中选中文本，右侧栏即时显示 Google 翻译 —— 无需按钮，无需复制粘贴。
+> 在笔记中选中文本，右侧栏即时显示译文 —— 无需按钮，无需复制粘贴。
+> 支持 **Google、DeepL、微软、百度、有道** 以及任意 **OpenAI 兼容大模型**。
 
 **Language / 语言:** [English](#english) · [中文](#中文)
 
@@ -41,8 +43,22 @@ The original text stays where it belongs (in your note on the left), and the pan
 - **Lock button** — freeze the current translation so a new selection won't overwrite it while you read or copy.
 - **One-click copy** of the translation.
 - **Translation cache** — repeat selections and target-language switches are served from a local cache instead of re-spending API quota. Optionally persisted across restarts.
-- **API key tester** — verify your Google API key connectivity from the settings tab without spending translation quota.
+- **Multiple translation services** — Google, DeepL, Microsoft, Baidu, Youdao, or any OpenAI-compatible LLM; switch from the panel header.
+- **Connection tester** — verify your credentials from the settings tab.
 - Works in **edit, live-preview, and reading** modes.
+
+### Supported translation services
+
+| Service | What you need |
+|---|---|
+| **Google Cloud Translation** | API key ([Google Cloud Console](https://console.cloud.google.com/) → enable *Cloud Translation API* → create an API key) |
+| **DeepL** | Authentication key ([DeepL account](https://www.deepl.com/your-account/keys)); Free (`:fx`) and Pro keys are detected automatically |
+| **Microsoft Translator (Azure)** | Translator resource key + region ([Azure Portal](https://portal.azure.com/)) |
+| **Baidu Translate (百度翻译)** | APP ID + secret key ([fanyi-api.baidu.com](https://fanyi-api.baidu.com/)) |
+| **Youdao (有道智云)** | App ID + app secret with *Text Translation* enabled ([ai.youdao.com](https://ai.youdao.com/)) |
+| **OpenAI-compatible LLM** | Base URL + API key + model — works with OpenAI, DeepSeek, Qwen (DashScope), Moonshot, OpenRouter, local Ollama / LM Studio, … |
+
+Switch services in the settings tab or straight from the dropdown at the top of the translation panel. The cache is kept per service.
 
 ### Installation
 
@@ -66,8 +82,8 @@ Then copy `main.js`, `manifest.json`, and `styles.css` into your vault plugin fo
 
 ### Setup
 
-1. Get a **Google Cloud Translation API key** ([Google Cloud Console](https://console.cloud.google.com/) → enable the *Cloud Translation API* → create an API key).
-2. Open *Settings → Google Selection Translate* and paste the key.
+1. Open *Settings → Google Selection Translate* and pick a **Translation service**.
+2. Fill in that service's credentials (see the table above).
 3. Click **Test** to verify the connection.
 4. Choose your **source language** (or leave it on *Detect language*) and **target language**.
 
@@ -82,8 +98,9 @@ plugin's `data.json` into your vault for you.
 
 | Setting | Description |
 |---|---|
-| **Google API key** | Your Cloud Translation API key. A **Test** button checks connectivity without consuming translation quota. |
-| **Source language** | Language of the text you select. *Detect language* lets Google decide. |
+| **Translation service** | Which service translates your selections. Its credential fields appear below it. |
+| **Credentials** | API key / app ID / secret / base URL / model, depending on the service. **Test** checks them. |
+| **Source language** | Language of the text you select. *Detect language* lets the service decide (LLMs detect it implicitly). |
 | **Target language** | Language the translation is shown in. |
 | **Translate on selection** | Automatically translate as soon as you select text. Turn off to translate only via the command/hotkey. |
 | **Merge hard line breaks** | Join the line breaks that wrap paragraphs in PDFs/papers so a paragraph is translated as one block. |
@@ -123,8 +140,22 @@ The Google Cloud Translation request logic and the HTTP error-code messages are 
 - **锁定按钮** —— 冻结当前译文,阅读或复制时不会被新的选区覆盖。
 - **一键复制**译文。
 - **翻译缓存** —— 重复选中相同文本、或来回切换目标语言时,直接命中本地缓存,不再消耗 API 配额;可选在重启后仍然保留。
-- **API Key 连通性测试** —— 在设置页验证 Google API Key 是否可用,且不消耗翻译配额。
+- **多翻译服务** —— Google、DeepL、微软、百度、有道或任意 OpenAI 兼容大模型,可在面板顶部一键切换。
+- **连通性测试** —— 在设置页验证密钥是否可用。
 - 支持**编辑、实时预览、阅读**三种模式。
+
+### 支持的翻译服务
+
+| 服务 | 需要准备 |
+|---|---|
+| **Google Cloud Translation** | API Key([Google Cloud 控制台](https://console.cloud.google.com/) → 启用 *Cloud Translation API* → 创建 API 密钥) |
+| **DeepL** | 认证密钥([DeepL 账户](https://www.deepl.com/your-account/keys)),自动识别免费版(`:fx`)与 Pro 版 |
+| **微软翻译(Azure)** | Translator 资源密钥 + 区域([Azure 门户](https://portal.azure.com/)) |
+| **百度翻译** | APP ID + 密钥([fanyi-api.baidu.com](https://fanyi-api.baidu.com/)) |
+| **有道智云** | 应用ID + 应用密钥,需开通*文本翻译*([ai.youdao.com](https://ai.youdao.com/)) |
+| **OpenAI 兼容大模型** | Base URL + API Key + 模型名 —— 支持 OpenAI、DeepSeek、通义千问(DashScope)、Moonshot、OpenRouter、本地 Ollama / LM Studio 等 |
+
+可以在设置页切换服务,也可以直接在翻译面板顶部的下拉框里切换。缓存按服务分别保存。
 
 ### 安装
 
@@ -148,8 +179,8 @@ npm run build      # 生成 main.js
 
 ### 配置
 
-1. 获取 **Google Cloud Translation API Key**([Google Cloud 控制台](https://console.cloud.google.com/) → 启用 *Cloud Translation API* → 创建 API 密钥)。
-2. 打开 *设置 → Google Selection Translate*,粘贴密钥。
+1. 打开 *设置 → Google Selection Translate*,选择**翻译服务**。
+2. 填入该服务的密钥(见上表)。
 3. 点击 **Test** 验证连接。
 4. 选择**源语言**(或保持*自动检测*)和**目标语言**。
 
@@ -163,8 +194,9 @@ API Key 与语言偏好,(可选)校验密钥,并把插件的 `data.json` 直接�
 
 | 设置 | 说明 |
 |---|---|
-| **Google API key** | 你的 Cloud Translation API 密钥。**Test** 按钮可检测连通性,且不消耗翻译配额。 |
-| **Source language** | 你选中文本的语言。*Detect language* 让 Google 自动判断。 |
+| **Translation service** | 用哪个服务翻译选中的文本,下方会显示该服务需要的密钥字段。 |
+| **密钥字段** | 视服务而定:API Key / APP ID / 密钥 / Base URL / 模型。**Test** 按钮可检测连通性。 |
+| **Source language** | 你选中文本的语言。*Detect language* 让翻译服务自动判断。 |
 | **Target language** | 译文显示的语言。 |
 | **Translate on selection** | 选中文本即自动翻译。关闭后仅通过命令/快捷键触发。 |
 | **Merge hard line breaks** | 合并 PDF/论文里折行的换行,让一个段落作为整体翻译。 |

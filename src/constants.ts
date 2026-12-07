@@ -1,30 +1,29 @@
 export const VIEW_TYPE_TRANSLATION = "google-selection-translation-view";
 
-/** Max bytes Google Cloud Translation v2 accepts in a single request. */
-export const GOOGLE_BYTE_LIMIT = 100000;
-
 /** Max number of translations kept in the LRU cache before eviction. */
 export const CACHE_MAX_ENTRIES = 500;
 
 /**
- * Human-readable messages for the HTTP status codes the Google endpoint can return.
- * Ported from obsidian-translate's DummyTranslate.base_status_code_lookup.
+ * Human-readable messages for common HTTP status codes from translation APIs.
+ * `{service}` is replaced with the provider's name.
+ * Adapted from obsidian-translate's DummyTranslate.base_status_code_lookup.
  */
 export const STATUS_CODE_MESSAGES: Record<number, string> = {
-	400: "Bad request — check that the API key and languages are valid",
+	400: "Bad request — check the credentials and that the languages are supported",
 	401: "Unauthenticated request — check your API key",
 	403: "Unauthorized request — check your API key or free quota",
 	408: "Request timed out, try again later",
 	413: "Selection too large, reduce the amount of text",
+	404: "Endpoint not found — check the API URL or model name",
 	429: "Exceeded rate limit, try again later",
 	456: "Character quota exceeded",
-	500: "Google internal server error, try again later",
-	503: "Google translation service unavailable, try again later",
+	500: "{service} internal server error, try again later",
+	503: "{service} unavailable, try again later",
 };
 
 /**
- * Curated list of languages supported by Google Translate.
- * `auto` is offered only as a source language (let Google detect).
+ * Curated list of languages (Google-style codes; each provider maps them to its own).
+ * `auto` is offered only as a source language (let the provider detect).
  */
 export const LANGUAGES: Record<string, string> = {
 	auto: "Detect language",

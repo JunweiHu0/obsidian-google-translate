@@ -1,129 +1,48 @@
-import { requestUrl } from "obsidian";
-import { GOOGLE_BYTE_LIMIT, STATUS_CODE_MESSAGES } from "./constants";
+import type { PluginSettings } from "./settings";
+import { getProvider, type TranslationResult, type ValidationResult } from "./providers";
 
-export interface TranslationResult {
-	/** HTTP status code (200 on success). */
-	status_code: number;
-	/** Translated text, present when status_code === 200. */
-	translation?: string;
-	/** Source language Google detected (only when source was "auto"). */
-	detected_language?: string;
-	/** Human-readable error, present when something went wrong. */
-	message?: string;
-}
-
-interface GoogleResponse {
-	data?: {
-		translations: Array<{
-			translatedText: string;
-			detectedSourceLanguage?: string;
-		}>;
-	};
-	error?: {
-		code: number;
-		message: string;
-	};
-}
+export type { TranslationResult } from "./providers";
 
 /**
- * Thin wrapper around Google Cloud Translation API v2.
- * Ported from obsidian-translate's GoogleTranslate handler, trimmed to the
- * single translate call this plugin needs.
+ * Dispatches translate/validate calls to whichever provider is selected in the
+ * settings, and applies the shared input checks (empty text, size limits).
  */
-export class GoogleTranslator {
-	constructor(private api_key: string) {}
+export class Translator {
+	constructor(private getSettings: () => PluginSettings) {}
 
-	setApiKey(api_key: string): void {
-		this.api_key = api_key;
-	}
-
-	/**
-	 * Check whether a key can reach Google, using the lightweight /languages
-	 * endpoint so it does not consume translation character quota.
-	 */
-	async validate(api_key?: string): Promise<{ ok: boolean; message: string }> {
-		const key = api_key ?? this.api_key;
-		if (!key) return { ok: false, message: "No API key set" };
-
-		let response;
-		try {
-			response = await requestUrl({
-				throw: false,
-				url: "https://translation.googleapis.com/language/translate/v2/languages?" +
-					new URLSearchParams({ key, target: "en", model: "nmt" }).toString(),
-				headers: { "Content-Type": "application/json", "Accept": "application/json" },
-			});
-		} catch {
-			return { ok: false, message: "Network error — could not reach Google" };
-		}
-
-		if (response.status === 200) return { ok: true, message: "Connection successful" };
-
-		let data: GoogleResponse = {};
-		try {
-			data = response.json as GoogleResponse;
-		} catch { /* ignore non-JSON error body */ }
-		return {
-			ok: false,
-			message: data.error?.message ?? STATUS_CODE_MESSAGES[response.status] ??
-				`Error (status ${response.status})`,
-		};
+	get providerName(): string {
+		return getProvider(this.getSettings().provider).name;
 	}
 
 	async translate(text: string, from: string, to: string): Promise<TranslationResult> {
-		if (!this.api_key)
-			return { status_code: 400, message: "No API key set — open the plugin settings to add one" };
-		if (!text.trim())
-			return { status_code: 400, message: "Selection is empty" };
+		if (!text.trim()) return { status_code: 400, message: "Selection is empty" };
 
-		// Google rejects anything past its byte limit; clip to a UTF-8-safe boundary.
-		if (new Blob([text]).size > GOOGLE_BYTE_LIMIT)
-			text = clampToBytes(text, GOOGLE_BYTE_LIMIT);
+		const settings = this.getSettings();
+		const provider = getProvider(settings.provider);
 
-		let response;
+		// Providers reject anything past their size limit; clip to a UTF-8-safe boundary.
+		if (provider.byteLimit && new Blob([text]).size > provider.byteLimit)
+			text = clampToBytes(text, provider.byteLimit);
+
 		try {
-			response = await requestUrl({
-				throw: false,
-				method: "POST",
-				url: "https://translation.googleapis.com/language/translate/v2?" +
-					new URLSearchParams({ key: this.api_key }).toString(),
-				headers: {
-					"Content-Type": "application/json",
-					"Accept": "application/json",
-				},
-				body: JSON.stringify({
-					q: text,
-					source: from === "auto" ? undefined : from,
-					target: to,
-					format: "text",
-					model: "nmt",
-				}),
-			});
-		} catch {
-			return { status_code: 503, message: "Network error — could not reach Google" };
+			return await provider.translate(text, from, to, settings);
+		} catch (e) {
+			return { status_code: 500, message: `${provider.name}: ${e instanceof Error ? e.message : String(e)}` };
 		}
+	}
 
-		let data: GoogleResponse;
-		try {
-			data = response.json as GoogleResponse;
-		} catch {
-			data = {};
-		}
+	/** Check the current provider's credentials. */
+	async validate(): Promise<ValidationResult> {
+		const settings = this.getSettings();
+		const provider = getProvider(settings.provider);
+		if (provider.validate) return provider.validate(settings);
 
-		if (response.status !== 200 || !data.data) {
-			return {
-				status_code: response.status,
-				message: data.error?.message ?? STATUS_CODE_MESSAGES[response.status] ??
-					`Unexpected error (status ${response.status})`,
-			};
-		}
-
-		const result = data.data.translations[0];
-		return {
-			status_code: 200,
-			translation: result.translatedText,
-			detected_language: from === "auto" ? result.detectedSourceLanguage : undefined,
-		};
+		// Fall back to translating a tiny string.
+		const target = settings.target_language === "en" ? "zh-CN" : "en";
+		const result = await this.translate("Hello", "auto", target);
+		return result.status_code === 200
+			? { ok: true, message: `Connection successful — "Hello" → "${result.translation ?? ""}"` }
+			: { ok: false, message: result.message ?? `Error (status ${result.status_code})` };
 	}
 }
 

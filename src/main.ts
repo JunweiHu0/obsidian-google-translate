@@ -1,13 +1,14 @@
 import { Notice, Plugin, WorkspaceLeaf } from "obsidian";
 import { DEFAULT_SETTINGS, type PluginSettings, TranslateSettingTab } from "./settings";
-import { GoogleTranslator, normalizeText } from "./translator";
+import { Translator, normalizeText } from "./translator";
+import { isProviderId } from "./providers";
 import { TranslationCache, type CacheEntry } from "./cache";
 import { TranslationView } from "./view";
 import { VIEW_TYPE_TRANSLATION } from "./constants";
 
 export default class GoogleTranslatePlugin extends Plugin {
 	settings!: PluginSettings;
-	translator!: GoogleTranslator;
+	translator = new Translator(() => this.settings);
 	cache = new TranslationCache();
 
 	/** Last text we translated, used for de-duplication and re-translation. */
@@ -16,7 +17,6 @@ export default class GoogleTranslatePlugin extends Plugin {
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
-		this.translator = new GoogleTranslator(this.settings.api_key);
 
 		this.registerView(VIEW_TYPE_TRANSLATION, (leaf) => new TranslationView(leaf, this));
 
@@ -87,13 +87,14 @@ export default class GoogleTranslatePlugin extends Plugin {
 		const activeView = view ?? await this.openView();
 		if (!activeView) return;
 
+		const provider = this.settings.provider;
 		const from = this.settings.source_language;
 		const to = this.settings.target_language;
 		const toTranslate = this.settings.merge_line_breaks ? normalizeText(text) : text;
 
 		// Serve from cache when we've translated this exact text/language pair before.
 		if (this.settings.cache_enabled) {
-			const cached = this.cache.get(from, to, toTranslate);
+			const cached = this.cache.get(provider, from, to, toTranslate);
 			if (cached) {
 				activeView.showTranslation(cached.translation, cached.detected_language);
 				return;
@@ -103,12 +104,13 @@ export default class GoogleTranslatePlugin extends Plugin {
 		activeView.showLoading();
 		const result = await this.translator.translate(toTranslate, from, to);
 
-		// A newer selection may have superseded this one while awaiting the request.
+		// A newer selection (or a provider switch) may have superseded this one while awaiting the request.
 		if (!force && text !== this.lastText) return;
+		if (provider !== this.settings.provider) return;
 
 		if (result.status_code === 200 && result.translation !== undefined) {
 			if (this.settings.cache_enabled) {
-				this.cache.set(from, to, toTranslate, {
+				this.cache.set(provider, from, to, toTranslate, {
 					translation: result.translation,
 					detected_language: result.detected_language,
 				});
@@ -129,8 +131,18 @@ export default class GoogleTranslatePlugin extends Plugin {
 		}
 	}
 
-	refreshViewLanguages(): void {
-		this.getView()?.refreshTargetLanguage();
+	/** Sync the panel's dropdowns after a settings change. */
+	refreshView(): void {
+		this.getView()?.refreshControls();
+	}
+
+	/** Switch translation service, persist it, and re-translate the last selection. */
+	async setProvider(id: string): Promise<void> {
+		if (!isProviderId(id) || id === this.settings.provider) return;
+		this.settings.provider = id;
+		await this.saveSettings();
+		this.refreshView();
+		this.retranslateLast();
 	}
 
 	notify(message: string): void {
@@ -163,6 +175,7 @@ export default class GoogleTranslatePlugin extends Plugin {
 		const data = ((await this.loadData()) ?? {}) as Partial<PluginSettings> & { __cache?: CacheEntry[] };
 		const { __cache, ...settingsData } = data;
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, settingsData);
+		if (!isProviderId(this.settings.provider)) this.settings.provider = DEFAULT_SETTINGS.provider;
 		if (this.settings.cache_persist && Array.isArray(__cache))
 			this.cache.load(__cache);
 	}
