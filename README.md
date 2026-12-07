@@ -16,7 +16,7 @@
 ## Demo / 演示
 
 <p align="center">
-  <video src="https://github.com/JunweiHu0/obsidian-selection-translate/raw/main/assets/demo.mp4" controls muted width="80%"></video>
+  <video src="https://github.com/JunweiHu0/obsidian-select-to-translate/raw/main/assets/demo.mp4" controls muted width="80%"></video>
 </p>
 
 > If the video above does not play inline, [click here to watch it](assets/demo.mp4) ·
@@ -77,8 +77,8 @@ Switch services in the settings tab or straight from the dropdown at the top of 
 #### Build from source
 
 ```bash
-git clone https://github.com/JunweiHu0/obsidian-selection-translate.git
-cd obsidian-selection-translate
+git clone https://github.com/JunweiHu0/obsidian-select-to-translate.git
+cd obsidian-select-to-translate
 npm install
 npm run build      # produces main.js
 ```
@@ -176,8 +176,8 @@ The Google Cloud Translation request logic and the HTTP error-code messages are 
 #### 从源码构建
 
 ```bash
-git clone https://github.com/JunweiHu0/obsidian-selection-translate.git
-cd obsidian-selection-translate
+git clone https://github.com/JunweiHu0/obsidian-select-to-translate.git
+cd obsidian-select-to-translate
 npm install
 npm run build      # 生成 main.js
 ```
