@@ -1,5 +1,5 @@
 {
-	"name": "obsidian-google-translate",
+	"name": "obsidian-selection-translate",
 	"version": "1.3.0",
 	"description": "Select text in any note and instantly see its translation in a side panel. Supports Google, DeepL, Microsoft, Baidu, NetEase Youdao, Alibaba Cloud, DeepSeek and OpenAI-compatible LLMs.",
 	"main": "main.js",
