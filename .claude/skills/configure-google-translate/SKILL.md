@@ -1,11 +1,11 @@
 ---
 name: configure-google-translate
-description: Configure the Multi-Engine Selection Translate Obsidian plugin — pick a translation service (Google, DeepL, Microsoft, Baidu, NetEase Youdao, Alibaba Cloud, DeepSeek or an OpenAI-compatible LLM), collect its credentials and language/behavior preferences, optionally validate the key, and write the plugin's data.json into the user's vault so setup needs no manual JSON editing.
+description: Configure the Select to Translate Obsidian plugin — pick a translation service (Google, DeepL, Microsoft, Baidu, NetEase Youdao, Alibaba Cloud, DeepSeek or an OpenAI-compatible LLM), collect its credentials and language/behavior preferences, optionally validate the key, and write the plugin's data.json into the user's vault so setup needs no manual JSON editing.
 ---
 
-# Configure Multi-Engine Selection Translate
+# Configure Select to Translate
 
-Use this skill to set up the **Multi-Engine Selection Translate** Obsidian plugin for a user
+Use this skill to set up the **Select to Translate** Obsidian plugin for a user
 by writing its `data.json` settings file directly into their vault. This replaces the
 manual "open settings → paste key → pick languages" flow.
 

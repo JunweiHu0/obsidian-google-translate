@@ -1,4 +1,4 @@
-# Multi-Engine Selection Translate
+# Select to Translate
 
 > Formerly **Google Selection Translate** — renamed now that it supports many translation services. Plugin ID (`google-selection-translate`) is unchanged, so existing installs keep updating.
 > 原名 **Google Selection Translate**，现已支持多家翻译服务故更名；插件 ID（`google-selection-translate`）不变，已安装的用户照常更新。
@@ -23,7 +23,7 @@
 > 若上方视频无法直接播放，[点此查看](assets/demo.mp4)
 
 <p align="center">
-  <img src="assets/screenshot.png" alt="Multi-Engine Selection Translate in action" width="100%">
+  <img src="assets/screenshot.png" alt="Select to Translate in action" width="100%">
 </p>
 
 ---
@@ -72,7 +72,7 @@ Switch services in the settings tab or straight from the dropdown at the top of 
 1. Download `main.js`, `manifest.json`, and `styles.css` from the [Releases](../../releases) page.
 2. Create a folder `google-selection-translate` inside your vault's `.obsidian/plugins/` directory.
 3. Copy the three files into that folder.
-4. Reload Obsidian, then enable **Multi-Engine Selection Translate** in *Settings → Community plugins*.
+4. Reload Obsidian, then enable **Select to Translate** in *Settings → Community plugins*.
 
 #### Build from source
 
@@ -87,7 +87,7 @@ Then copy `main.js`, `manifest.json`, and `styles.css` into your vault plugin fo
 
 ### Setup
 
-1. Open *Settings → Multi-Engine Selection Translate* and pick a **Translation service**.
+1. Open *Settings → Select to Translate* and pick a **Translation service**.
 2. Fill in that service's credentials (see the table above).
 3. Click **Test** to verify the connection.
 4. Choose your **source language** (or leave it on *Detect language*) and **target language**.
@@ -171,7 +171,7 @@ The Google Cloud Translation request logic and the HTTP error-code messages are 
 1. 从 [Releases](../../releases) 页面下载 `main.js`、`manifest.json`、`styles.css`。
 2. 在你的 vault 的 `.obsidian/plugins/` 目录下新建文件夹 `google-selection-translate`。
 3. 把这三个文件拷进该文件夹。
-4. 重新加载 Obsidian,在 *设置 → 第三方插件* 中启用 **Multi-Engine Selection Translate**。
+4. 重新加载 Obsidian,在 *设置 → 第三方插件* 中启用 **Select to Translate**。
 
 #### 从源码构建
 
@@ -186,7 +186,7 @@ npm run build      # 生成 main.js
 
 ### 配置
 
-1. 打开 *设置 → Multi-Engine Selection Translate*,选择**翻译服务**。
+1. 打开 *设置 → Select to Translate*,选择**翻译服务**。
 2. 填入该服务的密钥(见上表)。
 3. 点击 **Test** 验证连接。
 4. 选择**源语言**(或保持*自动检测*)和**目标语言**。
