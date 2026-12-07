@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, requireApiVersion, Setting, type SettingDefinitionItem } from "obsidian";
+import { App, PluginSettingTab, Setting, type SettingDefinitionItem } from "obsidian";
 import type GoogleTranslatePlugin from "./main";
 import { LANGUAGES } from "./constants";
 import { getProvider, PROVIDERS, type ProviderId } from "./providers";
@@ -57,7 +57,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 	cache_persist: false,
 };
 
-/** One settings row, rendered both by the legacy display() and the declarative API. */
+/** One row of the declarative settings page. */
 interface Row {
 	/** Unique among siblings; needed where names repeat (e.g. "Model"). */
 	id?: string;
@@ -72,9 +72,6 @@ interface Section {
 	rows: Row[];
 }
 
-/** Obsidian 1.13+ renders getSettingDefinitions() (and indexes it for settings search) instead of display(). */
-const DECLARATIVE = requireApiVersion("1.13.0");
-
 export class TranslateSettingTab extends PluginSettingTab {
 	private statusEl: HTMLElement | null = null;
 
@@ -82,7 +79,7 @@ export class TranslateSettingTab extends PluginSettingTab {
 		super(app, plugin);
 	}
 
-	/** Settings search and rendering on Obsidian 1.13+. */
+	/** Rendered by Obsidian and indexed for settings search. */
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		return this.sections().map((section) => ({
 			type: "group",
@@ -98,19 +95,6 @@ export class TranslateSettingTab extends PluginSettingTab {
 		}));
 	}
 
-	/** Rendering on Obsidian versions before 1.13. */
-	display(): void {
-		const { containerEl } = this;
-		containerEl.empty();
-		for (const section of this.sections()) {
-			if (section.heading) new Setting(containerEl).setName(section.heading).setHeading();
-			for (const row of section.rows) {
-				if (row.visible && !row.visible()) continue;
-				this.renderRow(new Setting(containerEl), row);
-			}
-		}
-	}
-
 	private renderRow(setting: Setting, row: Row): void {
 		setting.setName(row.name);
 		if (row.desc) setting.setDesc(row.desc);
@@ -119,8 +103,7 @@ export class TranslateSettingTab extends PluginSettingTab {
 
 	/** Re-render after the provider changes, which swaps the credential rows. */
 	private rebuild(): void {
-		if (DECLARATIVE) this.update();
-		else this.display();
+		this.update();
 	}
 
 	private save = () => this.plugin.saveSettings();
@@ -137,9 +120,9 @@ export class TranslateSettingTab extends PluginSettingTab {
 						desc: "Language of the text you select. \"Detect language\" lets the translation service decide.",
 						render: (setting) => setting.addDropdown((dropdown) => {
 							for (const [code, name] of Object.entries(LANGUAGES)) dropdown.addOption(code, name);
-							dropdown.setValue(s.source_language).onChange(async (value) => {
+							dropdown.setValue(s.source_language).onChange((value) => {
 								s.source_language = value;
-								await this.save();
+								void this.save();
 							});
 						}),
 					},
@@ -151,10 +134,10 @@ export class TranslateSettingTab extends PluginSettingTab {
 								if (code === "auto") continue;
 								dropdown.addOption(code, name);
 							}
-							dropdown.setValue(s.target_language).onChange(async (value) => {
+							dropdown.setValue(s.target_language).onChange((value) => {
 								s.target_language = value;
 								this.plugin.refreshView();
-								await this.save();
+								void this.save();
 							});
 						}),
 					},
@@ -167,19 +150,19 @@ export class TranslateSettingTab extends PluginSettingTab {
 						name: "Translate on selection",
 						desc: "Automatically translate text as soon as you select it. Turn off to translate only via the command/hotkey.",
 						render: (setting) => setting.addToggle((toggle) =>
-							toggle.setValue(s.auto_translate).onChange(async (value) => {
+							toggle.setValue(s.auto_translate).onChange((value) => {
 								s.auto_translate = value;
-								await this.save();
+								void this.save();
 							})),
 					},
 					{
 						name: "Merge hard line breaks",
 						desc: "Join the line breaks that wrap paragraphs in PDFs/papers so a paragraph is translated as one block. Blank lines still separate paragraphs.",
 						render: (setting) => setting.addToggle((toggle) =>
-							toggle.setValue(s.merge_line_breaks).onChange(async (value) => {
+							toggle.setValue(s.merge_line_breaks).onChange((value) => {
 								s.merge_line_breaks = value;
 								this.plugin.retranslateLast();
-								await this.save();
+								void this.save();
 							})),
 					},
 					{
@@ -187,10 +170,10 @@ export class TranslateSettingTab extends PluginSettingTab {
 						desc: "How long to wait after a selection settles before translating. Higher values save API quota while dragging.",
 						render: (setting) => setting.addText((text) => {
 							text.inputEl.type = "number";
-							text.setValue(String(s.debounce_ms)).onChange(async (value) => {
+							text.setValue(String(s.debounce_ms)).onChange((value) => {
 								const parsed = Number(value);
 								s.debounce_ms = Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_SETTINGS.debounce_ms;
-								await this.save();
+								void this.save();
 							});
 						}),
 					},
@@ -203,18 +186,18 @@ export class TranslateSettingTab extends PluginSettingTab {
 						name: "Cache translations",
 						desc: "Remember past translations and reuse them when the same text and languages come up again, so no API quota is spent.",
 						render: (setting) => setting.addToggle((toggle) =>
-							toggle.setValue(s.cache_enabled).onChange(async (value) => {
+							toggle.setValue(s.cache_enabled).onChange((value) => {
 								s.cache_enabled = value;
-								await this.save();
+								void this.save();
 							})),
 					},
 					{
 						name: "Persist cache across restarts",
 						desc: "Keep the cache in this vault's plugin data so it survives reloading Obsidian. Off by default; translated text is then stored on disk.",
 						render: (setting) => setting.addToggle((toggle) =>
-							toggle.setValue(s.cache_persist).onChange(async (value) => {
+							toggle.setValue(s.cache_persist).onChange((value) => {
 								s.cache_persist = value;
-								await this.save();
+								void this.save();
 							})),
 					},
 					{
@@ -224,11 +207,11 @@ export class TranslateSettingTab extends PluginSettingTab {
 							const updateDesc = () =>
 								setting.setDesc(`Discard all remembered translations. Currently cached: ${this.plugin.cache.size}.`);
 							updateDesc();
-							setting.addButton((button) => button.setButtonText("Clear").onClick(async () => {
+							setting.addButton((button) => button.setButtonText("Clear").onClick(() => {
 								this.plugin.cache.clear();
-								await this.save();
 								updateDesc();
 								this.plugin.notify("Cache cleared");
+								void this.save();
 							}));
 						},
 					},
@@ -247,9 +230,8 @@ export class TranslateSettingTab extends PluginSettingTab {
 				desc: provider.description,
 				render: (setting) => setting.addDropdown((dropdown) => {
 					for (const p of PROVIDERS) dropdown.addOption(p.id, p.name);
-					dropdown.setValue(provider.id).onChange(async (value) => {
-						await this.plugin.setProvider(value);
-						this.rebuild();
+					dropdown.setValue(provider.id).onChange((value) => {
+						void this.plugin.setProvider(value).then(() => this.rebuild());
 					});
 				}),
 			},
@@ -267,10 +249,10 @@ export class TranslateSettingTab extends PluginSettingTab {
 						if (field.secret) text.inputEl.type = "password";
 						text.setPlaceholder(field.placeholder ?? (field.optional ? "Optional" : ""))
 							.setValue(s[field.key])
-							.onChange(async (value) => {
+							.onChange((value) => {
 								s[field.key] = value.trim();
 								this.statusEl?.setText("");
-								await this.save();
+								void this.save();
 							});
 					}),
 				});
@@ -282,14 +264,15 @@ export class TranslateSettingTab extends PluginSettingTab {
 			desc: `Check that ${provider.name} accepts these credentials.`,
 			render: (setting) => {
 				const statusEl = this.statusEl = setting.descEl.createDiv({ cls: "gst-test-status" });
-				setting.addButton((button) => button.setButtonText("Test").onClick(async () => {
+				setting.addButton((button) => button.setButtonText("Test").onClick(() => {
 					button.setDisabled(true).setButtonText("Testing…");
 					statusEl.removeClass("gst-test-ok", "gst-test-error");
 					statusEl.setText("");
-					const result = await this.plugin.translator.validate();
-					button.setDisabled(false).setButtonText("Test");
-					statusEl.setText(result.message);
-					statusEl.addClass(result.ok ? "gst-test-ok" : "gst-test-error");
+					void this.plugin.translator.validate().then((result) => {
+						button.setDisabled(false).setButtonText("Test");
+						statusEl.setText(result.message);
+						statusEl.addClass(result.ok ? "gst-test-ok" : "gst-test-error");
+					});
 				}));
 			},
 		});

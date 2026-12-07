@@ -61,7 +61,7 @@ export default class GoogleTranslatePlugin extends Plugin {
 		const selection = window.getSelection();
 		if (!selection || selection.isCollapsed) return "";
 		if (selection.anchorNode) {
-			const el = selection.anchorNode.instanceOf(Element)
+			const el = selection.anchorNode instanceof Element
 				? selection.anchorNode
 				: selection.anchorNode.parentElement;
 			if (el?.closest(".gst-view")) return "";
