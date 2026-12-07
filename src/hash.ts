@@ -58,3 +58,13 @@ export async function sha256(input: string): Promise<string> {
 	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
 	return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+/** Base64 HMAC-SHA1 of `message` keyed with `key` (both UTF-8). */
+export async function hmacSha1Base64(key: string, message: string): Promise<string> {
+	const enc = new TextEncoder();
+	const cryptoKey = await crypto.subtle.importKey("raw", enc.encode(key), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+	const sig = new Uint8Array(await crypto.subtle.sign("HMAC", cryptoKey, enc.encode(message)));
+	let binary = "";
+	for (const b of sig) binary += String.fromCharCode(b);
+	return btoa(binary);
+}

@@ -15,6 +15,10 @@ export interface PluginSettings {
 	baidu_secret: string;
 	youdao_app_key: string;
 	youdao_secret: string;
+	alibaba_access_key_id: string;
+	alibaba_access_key_secret: string;
+	deepseek_api_key: string;
+	deepseek_model: string;
 	openai_base_url: string;
 	openai_api_key: string;
 	openai_model: string;
@@ -37,6 +41,10 @@ export const DEFAULT_SETTINGS: PluginSettings = {
 	baidu_secret: "",
 	youdao_app_key: "",
 	youdao_secret: "",
+	alibaba_access_key_id: "",
+	alibaba_access_key_secret: "",
+	deepseek_api_key: "",
+	deepseek_model: "deepseek-v4.1-flash",
 	openai_base_url: "https://api.openai.com/v1",
 	openai_api_key: "",
 	openai_model: "",

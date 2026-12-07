@@ -1,10 +1,10 @@
 # Google Selection Translate
 
 > Select text in any note and instantly read its translation in a side panel — no buttons, no copy-paste.
-> Works with **Google, DeepL, Microsoft, Baidu, Youdao** and any **OpenAI-compatible LLM**.
+> Works with **Google, DeepL, Microsoft, Baidu, NetEase Youdao, Alibaba Cloud, DeepSeek** and any **OpenAI-compatible LLM**.
 >
 > 在笔记中选中文本，右侧栏即时显示译文 —— 无需按钮，无需复制粘贴。
-> 支持 **Google、DeepL、微软、百度、有道** 以及任意 **OpenAI 兼容大模型**。
+> 支持 **Google、DeepL、微软、百度、网易有道、阿里云、DeepSeek** 以及任意 **OpenAI 兼容大模型**。
 
 **Language / 语言:** [English](#english) · [中文](#中文)
 
@@ -43,7 +43,7 @@ The original text stays where it belongs (in your note on the left), and the pan
 - **Lock button** — freeze the current translation so a new selection won't overwrite it while you read or copy.
 - **One-click copy** of the translation.
 - **Translation cache** — repeat selections and target-language switches are served from a local cache instead of re-spending API quota. Optionally persisted across restarts.
-- **Multiple translation services** — Google, DeepL, Microsoft, Baidu, Youdao, or any OpenAI-compatible LLM; switch from the panel header.
+- **Multiple translation services** — Google, DeepL, Microsoft, Baidu, NetEase Youdao, Alibaba Cloud, DeepSeek, or any OpenAI-compatible LLM; switch from the panel header.
 - **Connection tester** — verify your credentials from the settings tab.
 - Works in **edit, live-preview, and reading** modes.
 
@@ -55,8 +55,10 @@ The original text stays where it belongs (in your note on the left), and the pan
 | **DeepL** | Authentication key ([DeepL account](https://www.deepl.com/your-account/keys)); Free (`:fx`) and Pro keys are detected automatically |
 | **Microsoft Translator (Azure)** | Translator resource key + region ([Azure Portal](https://portal.azure.com/)) |
 | **Baidu Translate (百度翻译)** | APP ID + secret key ([fanyi-api.baidu.com](https://fanyi-api.baidu.com/)) |
-| **Youdao (有道智云)** | App ID + app secret with *Text Translation* enabled ([ai.youdao.com](https://ai.youdao.com/)) |
-| **OpenAI-compatible LLM** | Base URL + API key + model — works with OpenAI, DeepSeek, Qwen (DashScope), Moonshot, OpenRouter, local Ollama / LM Studio, … |
+| **NetEase Youdao (网易有道智云)** | App ID + app secret with *Text Translation* enabled ([ai.youdao.com](https://ai.youdao.com/)) |
+| **Alibaba Cloud (阿里云机器翻译)** | RAM AccessKey ID + secret with Machine Translation enabled ([Alibaba Cloud console](https://mt.console.aliyun.com/)) |
+| **DeepSeek** | API key ([platform.deepseek.com](https://platform.deepseek.com/)); model defaults to `deepseek-v4.1-flash` |
+| **OpenAI-compatible LLM** | Base URL + API key + model — works with OpenAI, Qwen (DashScope), Moonshot, OpenRouter, local Ollama / LM Studio, … |
 
 Switch services in the settings tab or straight from the dropdown at the top of the translation panel. The cache is kept per service.
 
@@ -140,7 +142,7 @@ The Google Cloud Translation request logic and the HTTP error-code messages are 
 - **锁定按钮** —— 冻结当前译文,阅读或复制时不会被新的选区覆盖。
 - **一键复制**译文。
 - **翻译缓存** —— 重复选中相同文本、或来回切换目标语言时,直接命中本地缓存,不再消耗 API 配额;可选在重启后仍然保留。
-- **多翻译服务** —— Google、DeepL、微软、百度、有道或任意 OpenAI 兼容大模型,可在面板顶部一键切换。
+- **多翻译服务** —— Google、DeepL、微软、百度、网易有道、阿里云、DeepSeek 或任意 OpenAI 兼容大模型,可在面板顶部一键切换。
 - **连通性测试** —— 在设置页验证密钥是否可用。
 - 支持**编辑、实时预览、阅读**三种模式。
 
@@ -152,8 +154,10 @@ The Google Cloud Translation request logic and the HTTP error-code messages are 
 | **DeepL** | 认证密钥([DeepL 账户](https://www.deepl.com/your-account/keys)),自动识别免费版(`:fx`)与 Pro 版 |
 | **微软翻译(Azure)** | Translator 资源密钥 + 区域([Azure 门户](https://portal.azure.com/)) |
 | **百度翻译** | APP ID + 密钥([fanyi-api.baidu.com](https://fanyi-api.baidu.com/)) |
-| **有道智云** | 应用ID + 应用密钥,需开通*文本翻译*([ai.youdao.com](https://ai.youdao.com/)) |
-| **OpenAI 兼容大模型** | Base URL + API Key + 模型名 —— 支持 OpenAI、DeepSeek、通义千问(DashScope)、Moonshot、OpenRouter、本地 Ollama / LM Studio 等 |
+| **网易有道智云** | 应用ID + 应用密钥,需开通*文本翻译*([ai.youdao.com](https://ai.youdao.com/)) |
+| **阿里云机器翻译** | RAM AccessKey ID + Secret,需开通机器翻译服务([阿里云控制台](https://mt.console.aliyun.com/)) |
+| **DeepSeek** | API Key([platform.deepseek.com](https://platform.deepseek.com/)),模型默认 `deepseek-v4.1-flash` |
+| **OpenAI 兼容大模型** | Base URL + API Key + 模型名 —— 支持 OpenAI、通义千问(DashScope)、Moonshot、OpenRouter、本地 Ollama / LM Studio 等 |
 
 可以在设置页切换服务,也可以直接在翻译面板顶部的下拉框里切换。缓存按服务分别保存。
 

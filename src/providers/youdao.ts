@@ -40,7 +40,7 @@ function truncate(q: string): string {
 
 export const youdaoProvider: TranslationProvider = {
 	id: "youdao",
-	name: "Youdao (有道智云)",
+	name: "NetEase Youdao (网易有道智云)",
 	description: "ai.youdao.com → 创建应用 (enable 文本翻译) → 应用ID and 应用密钥.",
 	byteLimit: 5000,
 	fields: [

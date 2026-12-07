@@ -4,6 +4,8 @@ import { deeplProvider } from "./deepl";
 import { microsoftProvider } from "./microsoft";
 import { baiduProvider } from "./baidu";
 import { youdaoProvider } from "./youdao";
+import { alibabaProvider } from "./alibaba";
+import { deepseekProvider } from "./deepseek";
 import { openaiProvider } from "./openai";
 
 export * from "./base";
@@ -15,6 +17,8 @@ export const PROVIDERS: TranslationProvider[] = [
 	microsoftProvider,
 	baiduProvider,
 	youdaoProvider,
+	alibabaProvider,
+	deepseekProvider,
 	openaiProvider,
 ];
 

@@ -2,7 +2,7 @@ import type { RequestUrlResponse } from "obsidian";
 import type { PluginSettings } from "../settings";
 import { STATUS_CODE_MESSAGES } from "../constants";
 
-export type ProviderId = "google" | "deepl" | "microsoft" | "baidu" | "youdao" | "openai";
+export type ProviderId = "google" | "deepl" | "microsoft" | "baidu" | "youdao" | "alibaba" | "deepseek" | "openai";
 
 export interface TranslationResult {
 	/** HTTP-like status code (200 on success). */

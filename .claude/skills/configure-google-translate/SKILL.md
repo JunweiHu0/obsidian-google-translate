@@ -1,6 +1,6 @@
 ---
 name: configure-google-translate
-description: Configure the Google Selection Translate Obsidian plugin — pick a translation service (Google, DeepL, Microsoft, Baidu, Youdao or an OpenAI-compatible LLM), collect its credentials and language/behavior preferences, optionally validate the key, and write the plugin's data.json into the user's vault so setup needs no manual JSON editing.
+description: Configure the Google Selection Translate Obsidian plugin — pick a translation service (Google, DeepL, Microsoft, Baidu, NetEase Youdao, Alibaba Cloud, DeepSeek or an OpenAI-compatible LLM), collect its credentials and language/behavior preferences, optionally validate the key, and write the plugin's data.json into the user's vault so setup needs no manual JSON editing.
 ---
 
 # Configure Google Selection Translate
@@ -22,7 +22,7 @@ shape in `src/settings.ts`):
 
 | Key | Type | Default | Meaning |
 |---|---|---|---|
-| `provider` | string | `"google"` | One of `google`, `deepl`, `microsoft`, `baidu`, `youdao`, `openai` |
+| `provider` | string | `"google"` | One of `google`, `deepl`, `microsoft`, `baidu`, `youdao`, `alibaba`, `deepseek`, `openai` |
 | `api_key` | string | `""` | Google Cloud Translation API key (provider `google`) |
 | `deepl_api_key` | string | `""` | DeepL auth key; Free keys end in `:fx` (provider `deepl`) |
 | `azure_key` | string | `""` | Azure Translator resource key (provider `microsoft`) |
@@ -31,6 +31,10 @@ shape in `src/settings.ts`):
 | `baidu_secret` | string | `""` | Baidu Translate secret key (provider `baidu`) |
 | `youdao_app_key` | string | `""` | Youdao 应用ID (provider `youdao`) |
 | `youdao_secret` | string | `""` | Youdao 应用密钥 (provider `youdao`) |
+| `alibaba_access_key_id` | string | `""` | Alibaba Cloud AccessKey ID (provider `alibaba`) |
+| `alibaba_access_key_secret` | string | `""` | Alibaba Cloud AccessKey secret (provider `alibaba`) |
+| `deepseek_api_key` | string | `""` | DeepSeek API key (provider `deepseek`) |
+| `deepseek_model` | string | `"deepseek-v4.1-flash"` | DeepSeek model name (provider `deepseek`) |
 | `openai_base_url` | string | `"https://api.openai.com/v1"` | OpenAI-compatible base URL (provider `openai`) |
 | `openai_api_key` | string | `""` | Bearer token; may be empty for local servers (provider `openai`) |
 | `openai_model` | string | `""` | Model name, e.g. `gpt-4o-mini`, `deepseek-chat` (provider `openai`) |
